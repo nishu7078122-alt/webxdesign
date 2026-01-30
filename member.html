@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Member Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+:root {
+  --blue: #4f6df5;
+  --white: #ffffff;
+  --light: #f5f7ff;
+}
+
+body {
+  background: var(--light);
+  font-family: "Segoe UI", sans-serif;
+}
+
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 240px;
+  background: var(--white);
+  padding: 25px;
+  box-shadow: 2px 0 20px rgba(0,0,0,0.05);
+}
+
+.sidebar h4 {
+  color: var(--blue);
+  font-weight: 700;
+  margin-bottom: 40px;
+}
+
+.sidebar a {
+  display: block;
+  color: #444;
+  padding: 10px 15px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.sidebar a.active,
+.sidebar a:hover {
+  background: var(--blue);
+  color: white;
+}
+
+/* Main */
+.main {
+  flex: 1;
+  padding: 30px;
+}
+
+/* Cards */
+.card-box {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+/* Table */
+table th {
+  color: var(--blue);
+}
+</style>
+</head>
+
+<body>
+  <div class="top-actions">
+  <button onclick="history.back()">⬅ Back</button>
+  <a href="/logout">Logout</a>
+</div>
+
+<button
+  class="btn btn-outline-secondary mb-3"
+  onclick="history.back()">
+  ⬅ Back
+</button>
+
+<div class="dashboard">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h4>TeamTracker</h4>
+    <a href="/messages">Messages</a>
+
+    <a class="active">My Tasks</a>
+    <a href="/report">Reports</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3>Hi, {{ session["user"] }} 👋</h3>
+        <p class="text-muted">Track and update your assigned tasks</p>
+      </div>
+      <img src="https://i.pravatar.cc/45" class="rounded-circle">
+    </div>
+
+    <!-- Task Table -->
+    <div class="card-box">
+      <h5 class="mb-3">My Assigned Tasks</h5>
+
+      <table class="table align-middle">
+        <tr>
+          <th>Task</th>
+          <th>Status</th>
+          <th>Hours</th>
+          <th>Update</th>
+        </tr>
+
+        {% for t in tasks %}
+        <tr>
+          <td>{{ t[1] }}</td>
+          <td>
+            <span class="badge bg-primary">{{ t[3] }}</span>
+          </td>
+          <td>{{ t[4] }}</td>
+          <td>
+            <form method="post" action="/update/{{ t[0] }}" class="d-flex gap-2">
+              <select name="status" class="form-select form-select-sm">
+                <option>To Do</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+              </select>
+              <input type="number"
+                     name="hours"
+                     min="0"
+                     value="{{ t[4] }}"
+                     class="form-control form-control-sm"
+                     style="width:80px">
+              <button class="btn btn-sm btn-primary">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

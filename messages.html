@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Messages | TeamTracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+  background: #f5f7ff;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.chat-container {
+  display: flex;
+  height: 90vh;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* CONTACTS */
+.contacts {
+  width: 30%;
+  border-right: 1px solid #ddd;
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  text-decoration: none;
+  color: black;
+  border-bottom: 1px solid #f1f1f1;
+}
+
+.contact img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-right: 12px;
+}
+
+.contact:hover,
+.contact.active {
+  background: #4f6df5;
+  color: white;
+}
+
+/* CHAT AREA */
+.chat {
+  width: 70%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+.chat-header {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  background: #4f6df5;
+  color: white;
+}
+
+.chat-header img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  margin-right: 12px;
+}
+
+/* MESSAGES */
+.chat-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  background: #eef1ff;
+}
+
+.message {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.message.me {
+  justify-content: flex-end;
+}
+
+.message img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.bubble {
+  padding: 10px 14px;
+  border-radius: 15px;
+  max-width: 65%;
+  margin: 0 8px;
+}
+
+.me .bubble {
+  background: #4f6df5;
+  color: white;
+}
+
+.other .bubble {
+  background: white;
+  border: 1px solid #ddd;
+}
+
+/* INPUT */
+.chat-input {
+  display: flex;
+  padding: 10px;
+  border-top: 1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container mt-4">
+  <div class="chat-container">
+
+    <!-- CONTACT LIST -->
+    <div class="contacts">
+      {% for u in users %}
+        <a href="/messages?user={{ u[0] }}"
+           class="contact {% if u[0]==selected_user %}active{% endif %}">
+          <img src="https://i.pravatar.cc/40?u={{ u[0] }}">
+          <strong>{{ u[0] }}</strong>
+        </a>
+      {% endfor %}
+    </div>
+
+    <!-- CHAT AREA -->
+    <div class="chat">
+      {% if selected_user %}
+
+        <!-- HEADER -->
+        <div class="chat-header">
+          <img src="https://i.pravatar.cc/40?u={{ selected_user }}">
+          <strong>{{ selected_user }}</strong>
+        </div>
+
+        <!-- MESSAGES -->
+        <div class="chat-messages">
+          {% for c in chats %}
+            <div class="message {% if c[0]==current_user %}me{% else %}other{% endif %}">
+              {% if c[0] != current_user %}
+                <img src="https://i.pravatar.cc/30?u={{ c[0] }}">
+              {% endif %}
+
+              <div class="bubble">{{ c[1] }}</div>
+
+              {% if c[0] == current_user %}
+                <img src="https://i.pravatar.cc/30?u={{ current_user }}">
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- INPUT -->
+        <form method="post" class="chat-input">
+          <input type="hidden" name="receiver" value="{{ selected_user }}">
+          <input class="form-control me-2" name="message" placeholder="Type a message..." required>
+          <button class="btn btn-primary">Send</button>
+        </form>
+
+      {% else %}
+        <div class="p-4 text-muted">
+          Select a contact to start chatting
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
